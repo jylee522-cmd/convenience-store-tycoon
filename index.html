@@ -3,508 +3,711 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3D 편의점 타이쿤</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>편의점 타이쿤 3D</title>
 <style>
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  overflow:hidden;
-  font-family:Arial,sans-serif;
-  background:#111;
-  color:white;
-}
-#hud {
-  position:fixed;
-  top:15px;
-  left:15px;
-  z-index:5;
-  background:#111d;
-  padding:14px;
-  border-radius:12px;
-  line-height:1.8;
-}
-#message {
-  position:fixed;
-  bottom:80px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#111e;
-  padding:14px 22px;
-  border-radius:10px;
-  z-index:5;
-  min-width:240px;
-  text-align:center;
-}
-#crosshair {
-  position:fixed;
-  top:50%;
-  left:50%;
-  width:10px;
-  height:10px;
-  border:2px solid white;
-  border-radius:50%;
-  transform:translate(-50%,-50%);
-  z-index:4;
-}
-#help {
-  position:fixed;
-  bottom:15px;
-  left:15px;
-  background:#111c;
-  padding:10px;
-  border-radius:8px;
-  z-index:5;
-  font-size:13px;
-}
-#start {
-  position:fixed;
-  inset:0;
-  z-index:10;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  background:#101820;
-  text-align:center;
-}
-button {
-  padding:14px 30px;
-  border:0;
-  border-radius:9px;
-  background:#16a36a;
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-  font-size:17px;
-}
-#terminal {
-  position:fixed;
-  right:20px;
-  bottom:20px;
-  z-index:5;
-  width:190px;
-  background:#222;
-  border:4px solid #555;
-  border-radius:12px;
-  padding:12px;
-  text-align:center;
-}
-#terminalScreen {
-  background:#9bdda5;
-  color:#102b18;
-  min-height:65px;
-  padding:10px;
-  border-radius:5px;
-  font-weight:bold;
-  margin-bottom:10px;
-}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial,sans-serif}
+#hud{position:fixed;top:14px;left:14px;background:#101d;padding:13px 17px;border-radius:12px;z-index:5;line-height:1.8}
+#message{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#111e;padding:13px 20px;border-radius:10px;z-index:5;text-align:center;min-width:260px}
+#help{position:fixed;bottom:12px;left:14px;background:#111c;padding:10px;border-radius:8px;font-size:13px;z-index:5;line-height:1.6}
+#crosshair{position:fixed;top:50%;left:50%;width:9px;height:9px;border:2px solid white;border-radius:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+#terminal{position:fixed;right:15px;bottom:15px;width:180px;background:#222;border:3px solid #555;border-radius:10px;padding:10px;text-align:center;z-index:5}
+#terminalScreen{background:#a8e0a9;color:#12351a;padding:10px;min-height:55px;margin-top:8px;border-radius:5px;font-weight:bold}
+#start{position:fixed;inset:0;z-index:20;background:#14202b;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+button{border:0;border-radius:8px;padding:12px 17px;background:#159b62;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+#computerUI{display:none;position:fixed;z-index:15;inset:0;background:#07101bea;align-items:center;justify-content:center;padding:15px}
+.panel{width:min(650px,96vw);max-height:90vh;overflow:auto;background:#202b35;border:2px solid #667785;border-radius:15px;padding:20px}
+.panel h2{margin-top:0}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tabs button{flex:1;background:#43515d}
+.tabs button.active{background:#159b62}
+.shopitem{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#303e49;border-radius:9px;padding:13px;margin:9px 0}
+.shopitem small{display:block;color:#bdc9d2;margin-top:5px}
+#closeComputer{background:#9b4545;width:100%;margin-top:15px}
+#start button{font-size:18px;padding:14px 30px}
 </style>
 </head>
 <body>
 
 <div id="start">
-  <h1>🏪 3D 편의점 타이쿤</h1>
-  <p>직접 편의점을 운영하고 손님을 계산해 주세요!</p>
-  <button id="startButton">게임 시작</button>
-  <p>WASD 이동 / 마우스 시점 / E 상호작용</p>
+<h1>🏪 3D 편의점 타이쿤</h1>
+<p>작은 편의점을 운영하고 직접 상품을 계산해 보세요!</p>
+<button id="startButton">게임 시작</button>
+<p>WASD 이동 · 마우스 시점 · E 상호작용</p>
 </div>
 
 <div id="hud">
-  💰 잔액: <span id="money">50000</span>원<br>
-  🛒 판매 상품: <span id="sold">0</span>개<br>
-  👥 손님: <span id="customers">0</span>명
+💰 잔액: <b id="money">50,000</b>원<br>
+🍪 매장 과자: <b id="storeStock">0</b>개<br>
+📦 창고 과자: <b id="warehouseStock">0</b>개<br>
+💵 판매 수익: <b id="income">0</b>원
 </div>
 
 <div id="crosshair"></div>
 <div id="message">게임을 시작해 주세요.</div>
-
 <div id="help">
-  WASD 이동 | 마우스 시점<br>
-  E 상호작용 | ESC 마우스 해제
+WASD 이동 / 마우스 시점<br>
+E 상호작용 / ESC 마우스 해제
 </div>
 
 <div id="terminal">
-  <div>💳 CARD TERMINAL</div>
-  <div id="terminalScreen">결제 대기 중</div>
+💳 카드 단말기
+<div id="terminalScreen">결제 대기 중</div>
+</div>
+
+<div id="computerUI">
+<div class="panel">
+<h2>💻 편의점 관리 컴퓨터</h2>
+<p>잔액: <b id="computerMoney">50,000</b>원</p>
+<div class="tabs">
+<button id="orderTab" class="active">상품 주문</button>
+<button id="upgradeTab">매장 업그레이드</button>
+</div>
+<div id="computerContent"></div>
+<button id="closeComputer">컴퓨터 닫기 (ESC)</button>
+</div>
 </div>
 
 <script type="module">
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bc8e8);
-scene.fog = new THREE.Fog(0x9bc8e8, 15, 45);
+// -----------------------------
+// 기본 게임 설정
+// -----------------------------
 
-const camera = new THREE.PerspectiveCamera(
-  75, innerWidth/innerHeight, 0.1, 1000
-);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc8e8);
+scene.fog=new THREE.Fog(0x9bc8e8,18,45);
+
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
 camera.position.set(0,1.7,7);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x667788,2));
 
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(5,10,5);
-sun.castShadow = true;
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(5,12,6);
+sun.castShadow=true;
 scene.add(sun);
 
-const materials = {
-  floor:new THREE.MeshStandardMaterial({color:0xb9b9b9}),
-  wall:new THREE.MeshStandardMaterial({color:0xf1eee5}),
-  shelf:new THREE.MeshStandardMaterial({color:0x8b542e}),
-  counter:new THREE.MeshStandardMaterial({color:0x383838}),
-  red:new THREE.MeshStandardMaterial({color:0xd94343}),
-  blue:new THREE.MeshStandardMaterial({color:0x2876d2}),
-  green:new THREE.MeshStandardMaterial({color:0x32a65b}),
-  yellow:new THREE.MeshStandardMaterial({color:0xf1c232})
+const mat={
+floor:new THREE.MeshStandardMaterial({color:0xbcbcbc}),
+wall:new THREE.MeshStandardMaterial({color:0xf0eee6}),
+shelf:new THREE.MeshStandardMaterial({color:0x80502f}),
+dark:new THREE.MeshStandardMaterial({color:0x33383c}),
+white:new THREE.MeshStandardMaterial({color:0xffffff}),
+red:new THREE.MeshStandardMaterial({color:0xe64b43}),
+yellow:new THREE.MeshStandardMaterial({color:0xf2c94c}),
+blue:new THREE.MeshStandardMaterial({color:0x3d81d4}),
+green:new THREE.MeshStandardMaterial({color:0x42a66b}),
+screen:new THREE.MeshStandardMaterial({color:0x64b8a2,emissive:0x164b3d})
 };
 
-function cube(x,y,z,w,h,d,mat) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,d),mat
-  );
-  mesh.position.set(x,y,z);
-  mesh.castShadow=true;
-  mesh.receiveShadow=true;
-  scene.add(mesh);
-  return mesh;
+function box(x,y,z,w,h,d,material){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ scene.add(m);
+ return m;
 }
 
-// 바닥
-cube(0,-0.15,0,20,0.3,20,materials.floor);
+// -----------------------------
+// 매장과 창고
+// -----------------------------
 
-// 벽
-cube(0,2,-10,20,4,0.3,materials.wall);
-cube(-10,2,0,0.3,4,20,materials.wall);
-cube(10,2,0,0.3,4,20,materials.wall);
+box(0,-.15,0,20,.3,20,mat.floor);
 
-// 천장 조명
-for(let x=-6;x<=6;x+=4){
-  const light=new THREE.PointLight(0xffffff,35,10);
-  light.position.set(x,3.7,0);
-  scene.add(light);
-  cube(x,3.9,0,1.5,0.08,0.5,
-    new THREE.MeshStandardMaterial({color:0xffffff}));
+// 매장 외벽
+box(0,2,-10,20,4,.3,mat.wall);
+box(-10,2,0,.3,4,20,mat.wall);
+box(10,2,0,.3,4,20,mat.wall);
+
+// 오른쪽 벽은 창고 입구를 남겨 두고 나눠서 설치
+box(5,2,-3,.3,4,14,mat.wall);
+box(5,2,8,.3,4,4,mat.wall);
+
+// 창고 구역: 약 5m x 5m
+box(7.5,2,-10,5,4,.3,mat.wall);
+box(10,2,-7.5,.3,4,5,mat.wall);
+box(7.5,0.03,-7.5,5,.08,5,mat.shelf);
+
+// 창고 표시판
+box(7.5,3.55,-9.78,2,.45,.08,mat.blue);
+
+// 매장 천장 조명
+for(let x=-6;x<=2;x+=4){
+ const light=new THREE.PointLight(0xffffff,32,10);
+ light.position.set(x,3.7,0);
+ scene.add(light);
+ box(x,3.95,0,1.4,.08,.5,mat.white);
 }
 
-// 선반 만들기
-const products=[];
-const productColors=[materials.red,materials.blue,
-  materials.green,materials.yellow];
+// 창고 조명
+const warehouseLight=new THREE.PointLight(0xffffff,35,9);
+warehouseLight.position.set(7.5,3.5,-7.5);
+scene.add(warehouseLight);
 
-for(let z=-5;z<=2;z+=3){
-  cube(-3,0.9,z,1.5,1.8,2,materials.shelf);
-  cube(-3,1.5,z,1.6,0.08,2.1,materials.counter);
-  cube(-3,0.9,z,1.6,0.08,2.1,materials.counter);
+// -----------------------------
+// 매장 진열대와 과자
+// -----------------------------
 
-  for(let i=0;i<4;i++){
-    const p=cube(
-      -3.4+(i%2)*0.7,
-      1.05+Math.floor(i/2)*0.55,
-      z-0.45,
-      0.35,0.4,0.35,
-      productColors[i]
-    );
-    products.push(p);
+const snackMaterials=[mat.red,mat.yellow,mat.blue,mat.green];
+const shelfObjects=[];
+
+function makeShelf(x,z){
+ box(x,.9,z,1.5,1.8,2,mat.shelf);
+ box(x,1.35,z,1.6,.08,2.1,mat.dark);
+ box(x,.65,z,1.6,.08,2.1,mat.dark);
+ box(x,1.8,z,1.6,.08,2.1,mat.dark);
+ shelfObjects.push({x,z});
+}
+
+makeShelf(-3,-5);
+makeShelf(-3,-1);
+makeShelf(-3,3);
+
+// 과자 진열 오브젝트
+const displaySnacks=[];
+
+function createSnack(x,y,z,index){
+ const p=box(x,y,z,.27,.38,.22,snackMaterials[index%4]);
+ displaySnacks.push(p);
+ return p;
+}
+
+function refreshDisplay(){
+ for(const p of displaySnacks)scene.remove(p);
+ displaySnacks.length=0;
+
+ const amount=Math.min(storeStock,30);
+ for(let i=0;i<amount;i++){
+  const shelf=Math.floor(i/10);
+  const slot=i%10;
+  const x=-3.5+(slot%4)*.34;
+  const y=1.03+Math.floor(slot/4)*.4;
+  const z=[-5,-1,3][shelf];
+  createSnack(x,y,z,i);
+ }
+}
+
+// -----------------------------
+// 계산대와 단말기
+// -----------------------------
+
+box(1,.55,-3,3,1.1,1.5,mat.dark);
+box(1,1.13,-3,.6,.1,.5,mat.shelf);
+box(2,1.12,-3,.5,.22,.5,mat.dark);
+box(2,1.25,-3,.23,.02,.03,mat.white);
+
+// -----------------------------
+// 작은 창고 선반과 컴퓨터
+// -----------------------------
+
+// 창고 선반 2개
+box(6.2,.9,-8.7,1.1,1.8,.6,mat.shelf);
+box(6.2,1.4,-8.7,1.2,.08,.7,mat.dark);
+box(6.2,.6,-8.7,1.2,.08,.7,mat.dark);
+
+box(8.9,.9,-8.7,1.1,1.8,.6,mat.shelf);
+box(8.9,1.4,-8.7,1.2,.08,.7,mat.dark);
+box(8.9,.6,-8.7,1.2,.08,.7,mat.dark);
+
+// 컴퓨터 책상
+box(8,1,-6.1,1.8,.15,.8,mat.shelf);
+box(8,.5,-6.1,.12,1,.12,mat.dark);
+box(8.8,.5,-6.1,.12,1,.12,mat.dark);
+
+// 모니터
+box(8,1.65,-6.35,.9,.65,.12,mat.dark);
+box(8,1.67,-6.27,.75,.48,.025,mat.screen);
+box(8,1.3,-6.35,.12,.2,.12,mat.dark);
+
+// 키보드
+box(8,1.12,-5.95,.65,.04,.22,mat.dark);
+
+// 창고 상품 박스
+const warehouseBoxes=[];
+
+function createWarehouseBox(){
+ const group=new THREE.Group();
+ const b=new THREE.Mesh(
+  new THREE.BoxGeometry(.55,.55,.55),
+  new THREE.MeshStandardMaterial({color:0xb58a53})
+ );
+ b.position.y=.275;
+ group.add(b);
+ const tape=new THREE.Mesh(
+  new THREE.BoxGeometry(.09,.56,.56),
+  new THREE.MeshStandardMaterial({color:0xe5d5ad})
+ );
+ tape.position.y=.275;
+ group.add(tape);
+ group.position.set(6.2,.08,-7.7);
+ scene.add(group);
+ warehouseBoxes.push(group);
+ return group;
+}
+
+// -----------------------------
+// 게임 데이터
+// -----------------------------
+
+let money=50000;
+let income=0;
+let storeStock=0;
+let warehouseStock=0;
+let shelfLevel=1;
+let counterLevel=1;
+
+let customers=[];
+let currentCustomer=null;
+let scanned=0;
+let total=0;
+let busy=false;
+let computerOpen=false;
+let gameStarted=false;
+let orderBoxes=[];
+
+const moneyUI=document.getElementById('money');
+const storeUI=document.getElementById('storeStock');
+const warehouseUI=document.getElementById('warehouseStock');
+const incomeUI=document.getElementById('income');
+const message=document.getElementById('message');
+const terminalScreen=document.getElementById('terminalScreen');
+
+function say(t){message.textContent=t}
+
+function updateHUD(){
+ moneyUI.textContent=money.toLocaleString();
+ storeUI.textContent=storeStock;
+ warehouseUI.textContent=warehouseStock;
+ incomeUI.textContent=income.toLocaleString();
+ document.getElementById('computerMoney').textContent=money.toLocaleString();
+}
+
+function spend(amount){
+ if(money<amount){
+  say('돈이 부족합니다!');
+  return false;
+ }
+ money-=amount;
+ updateHUD();
+ return true;
+}
+
+// -----------------------------
+// 컴퓨터 메뉴
+// -----------------------------
+
+const computerUI=document.getElementById('computerUI');
+const content=document.getElementById('computerContent');
+const orderTab=document.getElementById('orderTab');
+const upgradeTab=document.getElementById('upgradeTab');
+
+let computerTab='order';
+
+function renderComputer(){
+ updateHUD();
+ orderTab.classList.toggle('active',computerTab==='order');
+ upgradeTab.classList.toggle('active',computerTab==='upgrade');
+
+ if(computerTab==='order'){
+  content.innerHTML=`
+   <h3>📦 과자 상품 주문</h3>
+   <p>주문한 상품은 창고에 도착합니다.</p>
+   <div class="shopitem">
+    <div>🍟 과자 10개<small>창고 재고 +10개</small></div>
+    <button id="order10">2,000원 주문</button>
+   </div>
+   <div class="shopitem">
+    <div>🍪 과자 30개<small>창고 재고 +30개</small></div>
+    <button id="order30">5,000원 주문</button>
+   </div>
+   <div class="shopitem">
+    <div>📊 현재 재고<small>창고: ${warehouseStock}개 / 매장: ${storeStock}개</small></div>
+   </div>
+   <p style="color:#bdc9d2;font-size:13px">주문 후 창고에 있는 상품을 직접 매장으로 옮겨 주세요.</p>
+  `;
+
+  document.getElementById('order10').onclick=()=>orderSnacks(10,2000);
+  document.getElementById('order30').onclick=()=>orderSnacks(30,5000);
+ }else{
+  content.innerHTML=`
+   <h3>🔧 매장 업그레이드</h3>
+   <div class="shopitem">
+    <div>🧾 계산대 업그레이드<small>현재 레벨 ${counterLevel} / 최대 3</small></div>
+    <button id="upgradeCounter" ${counterLevel>=3?'disabled':''}>${counterLevel>=3?'최대 레벨':'10,000원'}</button>
+   </div>
+   <div class="shopitem">
+    <div>🛒 진열대 확장<small>현재 레벨 ${shelfLevel} / 최대 3</small></div>
+    <button id="upgradeShelf" ${shelfLevel>=3?'disabled':''}>${shelfLevel>=3?'최대 레벨':'15,000원'}</button>
+   </div>
+   <p style="color:#bdc9d2;font-size:13px">업그레이드 효과는 게임에 실제 반영됩니다.</p>
+  `;
+
+  document.getElementById('upgradeCounter').onclick=()=>{
+   if(counterLevel>=3)return;
+   if(spend(10000)){
+    counterLevel++;
+    say('계산대 레벨이 '+counterLevel+'이 되었습니다!');
+    renderComputer();
+   }
+  };
+
+  document.getElementById('upgradeShelf').onclick=()=>{
+   if(shelfLevel>=3)return;
+   if(spend(15000)){
+    shelfLevel++;
+    say('진열대 레벨이 '+shelfLevel+'이 되었습니다!');
+    renderComputer();
+   }
+  };
+ }
+}
+
+function orderSnacks(amount,price){
+ if(!spend(price))return;
+ warehouseStock+=amount;
+
+ // 주문한 과자 박스 표시
+ const boxCount=Math.ceil(warehouseStock/10);
+ while(warehouseBoxes.length<Math.min(boxCount,8)){
+  createWarehouseBox();
+ }
+ updateHUD();
+ renderComputer();
+ say('과자 '+amount+'개가 창고에 도착했습니다!');
+}
+
+function openComputer(){
+ computerOpen=true;
+ computerUI.style.display='flex';
+ computerTab='order';
+ renderComputer();
+ document.exitPointerLock?.();
+}
+
+function closeComputer(){
+ computerOpen=false;
+ computerUI.style.display='none';
+}
+
+orderTab.onclick=()=>{computerTab='order';renderComputer()};
+upgradeTab.onclick=()=>{computerTab='upgrade';renderComputer()};
+document.getElementById('closeComputer').onclick=closeComputer;
+
+// -----------------------------
+// 창고에서 과자 가져오기
+// -----------------------------
+
+function stockSnacks(){
+ if(warehouseStock<=0){
+  say('창고에 과자가 없습니다. 컴퓨터에서 주문하세요.');
+  return;
+ }
+ if(storeStock>=30*shelfLevel){
+  say('매장 진열 공간이 부족합니다!');
+  return;
+ }
+
+ const amount=Math.min(5,warehouseStock,30*shelfLevel-storeStock);
+ warehouseStock-=amount;
+ storeStock+=amount;
+ refreshDisplay();
+ updateHUD();
+ say('과자 '+amount+'개를 매장에 진열했습니다!');
+}
+
+// -----------------------------
+// 손님
+// -----------------------------
+
+function makeCustomer(){
+ if(customers.length>=3)return;
+
+ const group=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.CylinderGeometry(.28,.34,1,10),
+  new THREE.MeshStandardMaterial({color:0x2776ba})
+ );
+ body.position.y=.85;
+ group.add(body);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.23,12,12),
+  new THREE.MeshStandardMaterial({color:0xffcc99})
+ );
+ head.position.y=1.5;
+ group.add(head);
+
+ group.position.set(1,0,9);
+ scene.add(group);
+
+ customers.push({
+  group,
+  state:'enter',
+  count:Math.min(3,Math.max(1,Math.floor(Math.random()*3)+1))
+ });
+ updateHUD();
+}
+
+function getActiveCustomer(){
+ return customers.find(c=>c.state==='checkout');
+}
+
+function scanProduct(){
+ if(!currentCustomer||busy)return;
+
+ if(scanned>=currentCustomer.count){
+  say('모든 상품을 스캔했습니다. E 키로 결제하세요.');
+  return;
+ }
+
+ if(storeStock<=0){
+  say('매장에 과자가 부족합니다! 창고에서 상품을 가져오세요.');
+  return;
+ }
+
+ storeStock--;
+ scanned++;
+ total+=3000;
+ refreshDisplay();
+ updateHUD();
+
+ terminalScreen.innerHTML=
+  '상품 '+scanned+'개<br>'+total.toLocaleString()+'원';
+
+ say('삑! 과자 스캔 완료 ('+scanned+'/'+currentCustomer.count+')');
+}
+
+function pay(){
+ if(!currentCustomer||busy)return;
+ if(scanned<currentCustomer.count){
+  say('먼저 상품을 모두 스캔하세요!');
+  return;
+ }
+
+ busy=true;
+ terminalScreen.textContent='카드 삽입 중...';
+ say('손님이 카드 단말기에 카드를 꽂고 있습니다.');
+
+ const card=box(2,1.38,-3,.25,.03,.35,mat.blue);
+ let step=0;
+
+ const timer=setInterval(()=>{
+  step++;
+  card.position.y-=.04;
+  if(step>=6){
+   clearInterval(timer);
+   scene.remove(card);
+   terminalScreen.textContent='승인 중...';
+
+   setTimeout(()=>{
+    money+=total;
+    income+=total;
+    updateHUD();
+    terminalScreen.textContent='결제 완료!';
+    say('결제 성공! +'+total.toLocaleString()+'원');
+
+    currentCustomer.state='leave';
+    currentCustomer=null;
+    scanned=0;
+    total=0;
+    busy=false;
+
+    setTimeout(()=>terminalScreen.textContent='결제 대기 중',2200);
+   },1300);
   }
+ },100);
 }
 
-// 계산대
-cube(1,0.55,-3,3,1.1,1.5,materials.counter);
+// -----------------------------
+// 플레이어와 상호작용
+// -----------------------------
 
-// 스캐너
-const scanner=cube(1,1.15,-3,0.55,0.15,0.5,
-  new THREE.MeshStandardMaterial({color:0x222222}));
-
-// 카드 단말기
-const terminal=cube(2,1.1,-3,0.55,0.25,0.5,
-  new THREE.MeshStandardMaterial({color:0x171717}));
-
-// 카드 삽입구
-cube(2,1.24,-3.05,0.25,0.02,0.03,
-  new THREE.MeshStandardMaterial({color:0xaaaaaa}));
-
-// 창고
-cube(7,1,-7,2,2,2,materials.shelf);
-
-// 출입문 표시
-cube(0,1.5,9.8,3,3,0.15,
-  new THREE.MeshStandardMaterial({
-    color:0x5b9ebc,transparent:true,opacity:0.5
-  }));
-
-// 플레이어
 const player={
-  position:new THREE.Vector3(0,1.7,7),
-  yaw:0,
-  pitch:0
+ position:new THREE.Vector3(0,1.7,7),
+ yaw:0,
+ pitch:0
 };
 
 camera.position.copy(player.position);
 
 const keys={};
-let money=50000;
-let sold=0;
-let customers=[];
-let currentCustomer=null;
-let scanned=0;
-let total=0;
-let gameStarted=false;
-let busy=false;
-
-const moneyUI=document.getElementById('money');
-const soldUI=document.getElementById('sold');
-const customerUI=document.getElementById('customers');
-const message=document.getElementById('message');
-const terminalScreen=document.getElementById('terminalScreen');
-
-function say(text){
-  message.textContent=text;
-}
-
-function updateHUD(){
-  moneyUI.textContent=money.toLocaleString();
-  soldUI.textContent=sold;
-  customerUI.textContent=customers.length;
-}
-
-function makeCustomer(){
-  if(customers.length>=2) return;
-
-  const group=new THREE.Group();
-  const body=new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28,0.35,1,8),
-    new THREE.MeshStandardMaterial({color:0x2678bd})
-  );
-  body.position.y=0.85;
-  group.add(body);
-
-  const head=new THREE.Mesh(
-    new THREE.SphereGeometry(0.23,12,12),
-    new THREE.MeshStandardMaterial({color:0xffcc99})
-  );
-  head.position.y=1.5;
-  group.add(head);
-
-  group.position.set(
-    Math.random()*2-1,0,8
-  );
-  scene.add(group);
-
-  customers.push({
-    group,
-    state:'enter',
-    count:Math.floor(Math.random()*3)+1
-  });
-  updateHUD();
-}
-
-function spawnCustomer(){
-  if(!gameStarted) return;
-  makeCustomer();
-}
-
-function activeCustomer(){
-  return customers.find(c=>c.state==='checkout');
-}
-
-function scanProduct(){
-  if(!currentCustomer || busy) return;
-
-  if(scanned>=currentCustomer.count){
-    say('모든 상품을 스캔했어요. 결제를 진행하세요.');
-    return;
-  }
-
-  scanned++;
-  total+=Math.floor(Math.random()*3000)+1000;
-
-  terminalScreen.innerHTML=
-    '상품 '+scanned+'개<br>'+total.toLocaleString()+'원';
-
-  say('삑! 상품을 스캔했습니다. ('+
-    scanned+'/'+currentCustomer.count+')');
-}
-
-function pay(){
-  if(!currentCustomer || busy) return;
-
-  if(scanned<currentCustomer.count){
-    say('아직 스캔하지 않은 상품이 있어요!');
-    return;
-  }
-
-  busy=true;
-  terminalScreen.textContent='카드 삽입 중...';
-
-  // 손님이 단말기에 카드를 꽂는 연출
-  const card=cube(2,1.35,-3,
-    0.25,0.03,0.35,
-    new THREE.MeshStandardMaterial({color:0x2859c7})
-  );
-
-  let step=0;
-  const interval=setInterval(()=>{
-    step++;
-    card.position.y-=0.045;
-    if(step>=5){
-      clearInterval(interval);
-      scene.remove(card);
-      terminalScreen.textContent='승인 중...';
-
-      setTimeout(()=>{
-        money+=total;
-        sold+=scanned;
-        updateHUD();
-        terminalScreen.textContent='결제 완료!';
-        say('결제 성공! +'+total.toLocaleString()+'원');
-
-        currentCustomer.state='leave';
-        currentCustomer=null;
-        scanned=0;
-        total=0;
-        busy=false;
-
-        setTimeout(()=>{
-          terminalScreen.textContent='결제 대기 중';
-        },2000);
-      },1800);
-    }
-  },100);
-}
-
-function interact(){
-  if(busy) return;
-
-  const customer=activeCustomer();
-
-  if(customer){
-    if(scanned<customer.count){
-      scanProduct();
-    }else{
-      pay();
-    }
-    return;
-  }
-
-  say('계산대 근처에서 손님을 기다려 주세요.');
-}
 
 document.addEventListener('keydown',e=>{
-  keys[e.key.toLowerCase()]=true;
+ keys[e.key.toLowerCase()]=true;
 
-  if(e.key.toLowerCase()==='e'){
-    interact();
-  }
+ if(e.key.toLowerCase()==='e'&&!computerOpen){
+  interact();
+ }
 
-  if(e.key.toLowerCase()==='f'){
-    scanProduct();
-  }
-
-  if(e.key.toLowerCase()==='g'){
-    pay();
-  }
+ if(e.key==='Escape'&&computerOpen){
+  closeComputer();
+ }
 });
 
 document.addEventListener('keyup',e=>{
-  keys[e.key.toLowerCase()]=false;
+ keys[e.key.toLowerCase()]=false;
 });
 
-// 마우스 시점
 document.addEventListener('mousemove',e=>{
-  if(document.pointerLockElement!==renderer.domElement) return;
-
-  player.yaw-=e.movementX*0.002;
-  player.pitch-=e.movementY*0.002;
-  player.pitch=Math.max(-1.3,Math.min(1.3,player.pitch));
+ if(document.pointerLockElement!==renderer.domElement||computerOpen)return;
+ player.yaw-=e.movementX*.002;
+ player.pitch-=e.movementY*.002;
+ player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch));
 });
 
 renderer.domElement.addEventListener('click',()=>{
-  if(gameStarted && !document.pointerLockElement){
-    renderer.domElement.requestPointerLock();
-  }
+ if(gameStarted&&!computerOpen&&!document.pointerLockElement){
+  renderer.domElement.requestPointerLock();
+ }
 });
 
-document.getElementById('startButton').onclick=()=>{
-  document.getElementById('start').style.display='none';
-  gameStarted=true;
-  renderer.domElement.requestPointerLock();
-  say('편의점 운영을 시작합니다!');
-  makeCustomer();
-  setInterval(spawnCustomer,9000);
-};
+function interact(){
+ if(busy)return;
+
+ const p=player.position;
+
+ // 컴퓨터 근처
+ if(Math.hypot(p.x-8,p.z+6.1)<2){
+  openComputer();
+  say('컴퓨터를 사용합니다.');
+  return;
+ }
+
+ // 창고 상품 선반 근처
+ if(Math.hypot(p.x-6.2,p.z+8.7)<1.7||
+    Math.hypot(p.x-8.9,p.z+8.7)<1.7){
+  stockSnacks();
+  return;
+ }
+
+ // 계산대 근처
+ if(Math.hypot(p.x-1,p.z+3)<2.2){
+  if(!currentCustomer){
+   say('계산할 손님이 없습니다.');
+   return;
+  }
+  if(scanned<currentCustomer.count)scanProduct();
+  else pay();
+  return;
+ }
+
+ say('주변에 상호작용할 물건이 없습니다.');
+}
+
+// -----------------------------
+// 이동과 충돌
+// -----------------------------
 
 function updatePlayer(){
-  const speed=0.09;
-  const forward=new THREE.Vector3(
-    -Math.sin(player.yaw),0,-Math.cos(player.yaw)
-  );
-  const right=new THREE.Vector3(
-    Math.cos(player.yaw),0,-Math.sin(player.yaw)
-  );
+ const speed=.085;
+ const forward=new THREE.Vector3(
+  -Math.sin(player.yaw),0,-Math.cos(player.yaw)
+ );
+ const right=new THREE.Vector3(
+  Math.cos(player.yaw),0,-Math.sin(player.yaw)
+ );
 
-  if(keys.w) player.position.addScaledVector(forward,speed);
-  if(keys.s) player.position.addScaledVector(forward,-speed);
-  if(keys.a) player.position.addScaledVector(right,-speed);
-  if(keys.d) player.position.addScaledVector(right,speed);
+ const next=player.position.clone();
 
-  player.position.x=Math.max(-9,Math.min(9,player.position.x));
-  player.position.z=Math.max(-9,Math.min(9,player.position.z));
+ if(keys.w)next.addScaledVector(forward,speed);
+ if(keys.s)next.addScaledVector(forward,-speed);
+ if(keys.a)next.addScaledVector(right,-speed);
+ if(keys.d)next.addScaledVector(right,speed);
 
-  camera.position.copy(player.position);
-  camera.rotation.order='YXZ';
-  camera.rotation.y=player.yaw;
-  camera.rotation.x=player.pitch;
+ next.x=Math.max(-9.5,Math.min(9.5,next.x));
+ next.z=Math.max(-9.5,Math.min(9.5,next.z));
+
+ // 창고 바깥 벽: 출입구를 제외한 구간에서 이동 차단
+ const enteringWarehouse=next.x>5.1&&next.z<-5.4&&next.z>-9.5;
+ if(next.x>4.85&&!enteringWarehouse)next.x=4.85;
+
+ // 창고 내부 벽 제한
+ if(next.x>5.1){
+  next.x=Math.min(9.5,next.x);
+  next.z=Math.max(-9.5,Math.min(-5.2,next.z));
+ }
+
+ player.position.copy(next);
+ camera.position.copy(player.position);
+ camera.rotation.order='YXZ';
+ camera.rotation.y=player.yaw;
+ camera.rotation.x=player.pitch;
 }
+
+// -----------------------------
+// 손님 이동
+// -----------------------------
 
 function updateCustomers(){
-  for(const c of [...customers]){
-    const target=new THREE.Vector3(1,0,-4);
-
-    if(c.state==='enter'){
-      c.group.position.z-=0.035;
-      if(c.group.position.z< -1){
-        c.state='checkout';
-        currentCustomer=c;
-        say('손님이 도착했습니다! 상품을 스캔하세요.');
-      }
-    }
-
-    if(c.state==='leave'){
-      c.group.position.z+=0.045;
-      if(c.group.position.z>10){
-        scene.remove(c.group);
-        customers=customers.filter(x=>x!==c);
-        updateHUD();
-      }
-    }
+ for(const c of [...customers]){
+  if(c.state==='enter'){
+   c.group.position.z-=.035;
+   if(c.group.position.z<-1){
+    c.state='checkout';
+    currentCustomer=c;
+    say('손님이 왔습니다! 계산대에서 과자를 스캔하세요.');
+   }
   }
+
+  if(c.state==='leave'){
+   c.group.position.z+=.05;
+   if(c.group.position.z>10){
+    scene.remove(c.group);
+    customers=customers.filter(v=>v!==c);
+    updateHUD();
+   }
+  }
+ }
 }
+
+// -----------------------------
+// 시작과 메인 루프
+// -----------------------------
+
+document.getElementById('startButton').onclick=()=>{
+ document.getElementById('start').style.display='none';
+ gameStarted=true;
+ renderer.domElement.requestPointerLock();
+ say('영업을 시작합니다! 창고 컴퓨터에서 과자를 주문하세요.');
+ makeCustomer();
+ setInterval(()=>{
+  if(gameStarted)makeCustomer();
+ },10000);
+};
 
 function animate(){
-  requestAnimationFrame(animate);
-  if(gameStarted){
-    updatePlayer();
-    updateCustomers();
-  }
-  renderer.render(scene,camera);
-}
+ requestAnimationFrame(animate);
 
+ if(gameStarted&&!computerOpen){
+  updatePlayer();
+  updateCustomers();
+ }
+
+ renderer.render(scene,camera);
+}
 animate();
 
 addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
+
+updateHUD();
+refreshDisplay();
 </script>
 </body>
 </html>
