@@ -7,10 +7,10 @@
 <title>편의점 타이쿤</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;font-family:Arial,sans-serif;background:#111}
+body{margin:0;overflow:hidden;font-family:Arial,sans-serif}
 #ui{position:fixed;top:12px;left:12px;z-index:5;color:white;background:#111c;padding:14px;border-radius:10px;line-height:1.8}
-#help{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);color:white;background:#111c;padding:12px 20px;border-radius:10px;z-index:5;text-align:center}
-#message{position:fixed;top:25%;left:50%;transform:translateX(-50%);color:white;background:#111d;padding:15px 25px;border-radius:10px;z-index:10;display:none}
+#help{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);color:white;background:#111c;padding:12px 20px;border-radius:10px;z-index:5;text-align:center;width:max-content;max-width:95vw}
+#message{position:fixed;top:25%;left:50%;transform:translateX(-50%);color:white;background:#111d;padding:15px 25px;border-radius:10px;z-index:10;display:none;text-align:center}
 #computer{position:fixed;inset:0;background:#000b;z-index:20;display:none;align-items:center;justify-content:center}
 .panel{background:#202a35;color:white;padding:25px;border-radius:15px;width:min(440px,90vw);max-height:85vh;overflow:auto}
 .panel h2{margin-top:0}
@@ -20,6 +20,7 @@ body{margin:0;overflow:hidden;font-family:Arial,sans-serif;background:#111}
 </style>
 </head>
 <body>
+
 <div id="ui">
 <b>🏪 편의점 타이쿤</b><br>
 💰 보유 금액: <span id="money">50,000</span>원<br>
@@ -27,6 +28,7 @@ body{margin:0;overflow:hidden;font-family:Arial,sans-serif;background:#111}
 🛒 매장 과자: <span id="shelf">0</span>개<br>
 ⭐ 매장 레벨: <span id="level">1</span>
 </div>
+
 <div id="crosshair"></div>
 <div id="help">WASD 이동 · 마우스 시점 · E 상호작용 · ESC 마우스 해제</div>
 <div id="message"></div>
@@ -94,32 +96,30 @@ function textMessage(t){
  el.textContent=t;
  el.style.display='block';
  clearTimeout(window.msgTimer);
- window.msgTimer=setTimeout(()=>el.style.display='none',2200);
+ window.msgTimer=setTimeout(()=>el.style.display='none',2300);
 }
 
-// 매장
+// 매장 바닥과 벽
 box(0,-.15,0,20,.3,20,mat.floor);
 box(0,2,-10,20,4,.3,mat.wall);
 box(-10,2,0,.3,4,20,mat.wall);
 box(10,2,0,.3,4,20,mat.wall);
 box(0,2,10,20,4,.3,mat.wall);
 
-// 창고: 매장 오른쪽 뒤에 연결된 작은 방
-// 매장과 창고 사이 벽은 출입구 부분을 비워둠
-box(5,2,1.5,.3,4,13,mat.wall);
-box(5,2,-9,.3,4,2,mat.wall);
+// 창고와 매장 사이 벽
+// z=-9부터 -5까지 출입구를 비워둠
+box(5,2,2.5,.3,4,15);
+box(5,2,-9.5,.3,4,1);
 
-// 창고 바깥쪽 벽
+// 창고 외벽
 box(7.5,2,-10,5,4,.3,mat.wall);
 box(10,2,-7.5,.3,4,5,mat.wall);
 box(7.5,2,-5,5,4,.3,mat.wall);
-
-// 창고 바닥
 box(7.5,.02,-7.5,5,.1,5,mat.floor);
 
-// 출입구 표시
-box(5.05,1.5,-7.5,.12,3,.12,mat.wood);
-box(5.05,1.5,-5.5,.12,3,.12,mat.wood);
+// 창고 출입구 문틀
+box(5.05,1.5,-9,.12,3,.12,mat.wood);
+box(5.05,1.5,-5,.12,3,.12,mat.wood);
 
 // 계산대
 box(-1,.6,-5,3,1.2,1.2,mat.wood);
@@ -129,21 +129,20 @@ box(-1,1.25,-5,.7,.1,.5,mat.dark);
 box(.3,1.35,-5,.5,.2,.4,mat.black);
 box(.3,1.48,-5,.3,.05,.2,mat.blue);
 
-// 매장 진열대
+// 진열대
 const shelves=[];
 function createShelf(x,z){
  box(x,.7,z,1.5,1.4,.8,mat.wood);
  box(x,1.45,z,1.5,.08,.8,mat.metal);
  box(x,2,z,.08,1,.08,mat.metal);
  box(x-.7,2,z,.08,1,.08,mat.metal);
- box(x,.0,z,.08,.1,.8,mat.metal);
  shelves.push({x,z,items:[]});
 }
 createShelf(-5,-1);
 createShelf(-5,2);
 createShelf(-5,5);
 
-// 창고 선반 2개
+// 창고 선반
 function warehouseRack(x,z){
  box(x,.8,z,1.5,1.6,.5,mat.metal);
  box(x,1.4,z,1.5,.08,.6,mat.wood);
@@ -152,13 +151,13 @@ function warehouseRack(x,z){
 warehouseRack(6.5,-9);
 warehouseRack(8.7,-9);
 
-// 창고 컴퓨터 책상
+// 컴퓨터 책상
 box(8.7,.7,-6,1.8,.15,.8,mat.wood);
 box(8.7,.35,-6,.12,.7,.12,mat.wood);
 box(8.7,1.25,-6,.9,.65,.12,mat.dark);
 box(8.7,1.25,-5.92,.75,.45,.02,mat.green);
 
-// 상품
+// 과자 오브젝트
 function createSnack(x,y,z,color){
  const m=new THREE.Mesh(
   new THREE.BoxGeometry(.22,.35,.15),
@@ -187,6 +186,7 @@ function refreshShelf(){
  shelves.forEach(s=>s.items.forEach(i=>scene.remove(i)));
  shelves.forEach(s=>s.items=[]);
  let count=shelfStock;
+
  shelves.forEach(s=>{
   for(let i=0;i<Math.min(10,count);i++){
    const item=createSnack(
@@ -201,7 +201,7 @@ function refreshShelf(){
  });
 }
 
-// 창고 박스
+// 창고 재고 박스
 const stockBoxes=[];
 function updateBoxes(){
  stockBoxes.forEach(b=>scene.remove(b));
@@ -211,6 +211,30 @@ function updateBoxes(){
   const b=box(6.4+(i%2)*1.3,.35,-6.2-Math.floor(i/2)*.8,.8,.7,.7,mat.wood);
   stockBoxes.push(b);
  }
+}
+
+// 충돌 구역
+// 계산대의 실제 크기에 맞춘 충돌 영역
+const obstacles=[
+ {minX:-2.65,maxX:.65,minZ:-5.75,maxZ:-4.25},
+ // 진열대
+ {minX:-5.9,maxX:-4.1,minZ:-1.5,maxZ:-.5},
+ {minX:-5.9,maxX:-4.1,minZ:1.5,maxZ:2.5},
+ {minX:-5.9,maxX:-4.1,minZ:4.5,maxZ:5.5},
+ // 창고 선반
+ {minX:5.7,maxX:7.3,minZ:-9.4,maxZ:-8.6},
+ {minX:7.9,maxX:9.5,minZ:-9.4,maxZ:-8.6}
+];
+
+function collides(x,z,radius=.35){
+ for(const o of obstacles){
+  const cx=Math.max(o.minX,Math.min(x,o.maxX));
+  const cz=Math.max(o.minZ,Math.min(z,o.maxZ));
+  const dx=x-cx;
+  const dz=z-cz;
+  if(dx*dx+dz*dz<radius*radius)return true;
+ }
+ return false;
 }
 
 const player={
@@ -229,7 +253,7 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
 let locked=false;
 renderer.domElement.addEventListener('click',()=>{
- if(!document.getElementById('computer').style.display.includes('flex')){
+ if(document.getElementById('computer').style.display!=='flex'){
   renderer.domElement.requestPointerLock();
  }
 });
@@ -243,82 +267,126 @@ document.addEventListener('mousemove',e=>{
  player.pitch=Math.max(-1.4,Math.min(1.4,player.pitch));
 });
 
-// 플레이어 충돌 및 이동
+// 플레이어 이동: 축별 충돌 검사
 function updatePlayer(){
  const speed=.09;
  const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
  const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
- const next=player.position.clone();
 
- if(keys.w)next.addScaledVector(forward,speed);
- if(keys.s)next.addScaledVector(forward,-speed);
- if(keys.a)next.addScaledVector(right,-speed);
- if(keys.d)next.addScaledVector(right,speed);
+ let dx=0,dz=0;
+ if(keys.w){dx+=forward.x*speed;dz+=forward.z*speed}
+ if(keys.s){dx-=forward.x*speed;dz-=forward.z*speed}
+ if(keys.a){dx-=right.x*speed;dz-=right.z*speed}
+ if(keys.d){dx+=right.x*speed;dz+=right.z*speed}
 
- // 매장 경계
- next.x=Math.max(-9.5,Math.min(9.5,next.x));
- next.z=Math.max(-9.5,Math.min(9.5,next.z));
+ let nextX=player.position.x+dx;
+ let nextZ=player.position.z+dz;
 
- // 매장과 창고 사이 벽: 문은 z=-8.5~-5.5
- const door=next.z>-8.5&&next.z<-5.5;
- if(next.x>4.75&&!door)next.x=4.75;
+ // 매장 바깥 경계
+ nextX=Math.max(-9.5,Math.min(9.5,nextX));
+ nextZ=Math.max(-9.5,Math.min(9.5,nextZ));
 
- // 창고 영역
- if(next.x>5.1){
-  next.x=Math.min(9.5,next.x);
-  next.z=Math.max(-9.5,Math.min(-5.2,next.z));
+ // 매장-창고 벽. 출입구는 z=-9~-5
+ if(nextX>4.75){
+  const inDoor=nextZ>-9&&nextZ<-5;
+  if(!inDoor)nextX=4.75;
  }
 
- player.position.copy(next);
+ // 창고 영역 제한
+ if(nextX>5.1){
+  nextZ=Math.max(-9.5,Math.min(-5.2,nextZ));
+ }
+
+ // X축과 Z축을 따로 검사해 모서리에 끼지 않게 함
+ if(!collides(nextX,player.position.z))player.position.x=nextX;
+ if(!collides(player.position.x,nextZ))player.position.z=nextZ;
+
  camera.position.copy(player.position);
  camera.rotation.y=player.yaw;
  camera.rotation.x=player.pitch;
 }
 
-// 손님
+// 손님 생성
 const customers=[];
 let customerTimer=0;
+let activeCustomer=null;
+let scanned=0;
 
 function createCustomer(){
  const group=new THREE.Group();
+
  const body=new THREE.Mesh(
   new THREE.CylinderGeometry(.3,.35,1.1,12),
-  new THREE.MeshStandardMaterial({color:[0x367cce,0x9d5ac7,0x48a56a][Math.floor(Math.random()*3)]})
+  new THREE.MeshStandardMaterial({
+   color:[0x367cce,0x9d5ac7,0x48a56a][Math.floor(Math.random()*3)]
+  })
  );
  body.position.y=.85;
  group.add(body);
+
  const head=new THREE.Mesh(
   new THREE.SphereGeometry(.25,12,12),
   new THREE.MeshStandardMaterial({color:0xe8b58c})
  );
  head.position.y=1.55;
  group.add(head);
- group.position.set(-8,0,Math.random()*5);
+
+ group.position.set(-8,0,3);
  scene.add(group);
- customers.push({group,phase:'shopping',timer:0});
+
+ customers.push({
+  group,
+  phase:'shopping',
+  waypoint:0,
+  timer:0
+ });
 }
 
-let activeCustomer=null;
-let scanned=0;
+// 계산대를 피해서 이동하는 경로
+// 계산대 앞 대기 위치는 (-1, 0, -3.5)
+const customerPath=[
+ new THREE.Vector3(-7,0,3),
+ new THREE.Vector3(-7,0,-2),
+ new THREE.Vector3(-4,0,-3.5),
+ new THREE.Vector3(-1,0,-3.5)
+];
+
+function moveCustomer(c,target,speed){
+ const pos=c.group.position;
+ const dx=target.x-pos.x;
+ const dz=target.z-pos.z;
+ const distance=Math.sqrt(dx*dx+dz*dz);
+
+ if(distance<.08)return true;
+
+ const step=Math.min(speed,distance);
+ pos.x+=dx/distance*step;
+ pos.z+=dz/distance*step;
+ return false;
+}
 
 function updateCustomers(){
  customerTimer++;
+
  if(customerTimer>650&&customers.length<3){
   createCustomer();
   customerTimer=0;
  }
 
- customers.forEach(c=>{
+ for(let i=customers.length-1;i>=0;i--){
+  const c=customers[i];
+
   if(c.phase==='shopping'){
-   c.group.position.x+=.012;
-   if(c.group.position.x>-3){
-    c.phase='queue';
+   const done=moveCustomer(c,customerPath[c.waypoint],.025);
+   if(done){
+    c.waypoint++;
+    if(c.waypoint>=customerPath.length){
+     c.phase='queue';
+     c.group.position.set(-1,0,-3.5);
+    }
    }
   }
-  if(c.phase==='queue'){
-   c.group.position.x+=(-1-c.group.position.x)*.025;
-   c.group.position.z+=(-5-c.group.position.z)*.025;
-  }
+
   if(c.phase==='paying'){
    c.timer++;
    if(c.timer>180){
@@ -331,16 +399,19 @@ function updateCustomers(){
     textMessage('결제 완료! 돈을 받았습니다.');
    }
   }
+
   if(c.phase==='leaving'){
-   c.group.position.x-=.04;
-   if(c.group.position.x<-12){
+   // 계산대 앞에서 매장 출구 방향으로 이동
+   const done=moveCustomer(c,new THREE.Vector3(-8,0,3),.045);
+   if(done){
     scene.remove(c.group);
-    customers.splice(customers.indexOf(c),1);
+    customers.splice(i,1);
    }
   }
- });
+ }
 }
 
+// 상호작용
 function interact(){
  if(document.getElementById('computer').style.display==='flex')return;
 
@@ -368,8 +439,10 @@ function interact(){
   return;
  }
 
- // 계산대
- if(Math.abs(p.x+1)<2&&Math.abs(p.z+5)<2){
+ // 계산대 앞에서만 스캔 가능
+ const nearCounter=Math.abs(p.x+1)<2.5&&p.z>-4.2&&p.z<-2.5;
+
+ if(nearCounter){
   if(!activeCustomer){
    activeCustomer=customers.find(c=>c.phase==='queue');
    if(activeCustomer){
@@ -381,6 +454,7 @@ function interact(){
    }
    return;
   }
+
   if(activeCustomer.phase==='scanning'){
    scanned++;
    if(scanned>=3){
@@ -391,20 +465,27 @@ function interact(){
     textMessage('상품 스캔 완료! ('+scanned+'/3)');
    }
   }
+  return;
  }
+
+ textMessage('상호작용할 수 있는 곳이 아닙니다.');
 }
 
 function openComputer(){
  document.exitPointerLock();
  document.getElementById('computer').style.display='flex';
 }
+
 window.closeComputer=function(){
  document.getElementById('computer').style.display='none';
 };
 
 window.orderSnacks=function(amount){
  const price=amount===10?2000:5000;
- if(money<price){textMessage('돈이 부족합니다.');return;}
+ if(money<price){
+  textMessage('돈이 부족합니다.');
+  return;
+ }
  money-=price;
  warehouseStock+=amount;
  updateBoxes();
@@ -413,7 +494,10 @@ window.orderSnacks=function(amount){
 };
 
 window.upgradeStore=function(){
- if(money<10000){textMessage('돈이 부족합니다.');return;}
+ if(money<10000){
+  textMessage('돈이 부족합니다.');
+  return;
+ }
  money-=10000;
  storeLevel++;
  updateUI();
@@ -421,7 +505,10 @@ window.upgradeStore=function(){
 };
 
 window.upgradeShelf=function(){
- if(money<15000){textMessage('돈이 부족합니다.');return;}
+ if(money<15000){
+  textMessage('돈이 부족합니다.');
+  return;
+ }
  money-=15000;
  shelfLevel++;
  updateUI();
@@ -432,9 +519,12 @@ updateUI();
 updateBoxes();
 refreshShelf();
 
+// 게임 루프
 function animate(){
  requestAnimationFrame(animate);
+
  if(locked)updatePlayer();
+
  updateCustomers();
  renderer.render(scene,camera);
 }
